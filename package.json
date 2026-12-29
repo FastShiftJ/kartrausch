@@ -1,6 +1,6 @@
 {
   "name": "kartrausch",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "deploy": "npm run build && wrangler deploy",
     "check": "tsc -p worker/tsconfig.json",
     "test": "node tests/actions.mjs && node tests/multiplayer.mjs",
+    "test:allein": "node tests/allein.mjs",
     "test:browser": "npm run build && node tests/browser.mjs"
   },
   "devDependencies": {

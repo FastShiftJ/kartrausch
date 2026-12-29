@@ -142,6 +142,7 @@ async function fall(art) {
     await host.click('#bNochmal');
     for (const g of gaeste) await bis(g, () => window.kartrausch.modus === 'start', 'zweites Rennen beginnt');
     check(await gaeste[0].evaluate(() => localStorage.getItem('kartrausch') === null || !/Gast|room/.test(localStorage.getItem('kartrausch'))), 'nichts vom Raum gespeichert');
+    check((await Promise.all([host, ...gaeste].map((p) => p.evaluate(() => localStorage.getItem('kartrausch-fortschritt'))))).every((x) => x === null), 'gemeinsame Rennen zählen nicht für Sterne');
     await host.close();
     for (const g of gaeste) await bis(g, () => /Gastgeber hat den Raum verlassen/.test(document.getElementById('gFehler').textContent) && !document.getElementById('freunde').hidden, 'Gastgeber weg: Rennen endet mit Erklärung');
   } catch (e) {

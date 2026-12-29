@@ -142,4 +142,5 @@ button.haupt:disabled{background:#CFC4DC}
 @media(orientation:landscape) and (max-height:700px){#fSatz{display:none}#wahl aside{padding:12px 16px}}
 @media(orientation:landscape) and (max-height:520px){#wahl{grid-template-columns:1fr minmax(270px,34vw);gap:5px 12px}#wahl aside{padding:6px 12px 8px}#wahl aside h3{font-size:19px;margin:0}#fWerte{gap:0 10px;font-size:13px}#lacke{margin-top:4px}#lacke button{height:32px}.los{gap:5px}#kurs p{gap:0}
 #titel .titelbox{width:62vw;gap:8px}h1{width:min(48vw,84vh)}#titel .schalter{position:absolute;right:max(16px,3vw);top:14px}}
-@media(max-width:600px) and (orientation:portrait){#fahrer{flex-wrap:nowrap;gap:6px}#fahrer button{width:auto;flex:1 1 0;padding:4px}#fahrer button span{display:none}#fahrer img{aspect-ratio:.9;object-fit:cover}}
+@media(max-width:600px) and (orientation:portrait){#fahrer{flex-wrap:nowrap;gap:6px}#fahrer button{width:auto;flex:1 1 0;padding:4px}#fahrer button{font-size:0}#fahrer img{aspect-ratio:.9;object-fit:cover}}
+@media(orientation:landscape) and (min-height:521px) and (max-height:700px){#eListe li{padding-block:0}#eText{margin-bottom:6px;font-size:15px}#ergebnis .papier{padding:12px 20px 16px}.knoepfe{margin-top:10px;gap:8px}#ergebnis .knoepfe button{font-size:17px;padding:8px 12px}}

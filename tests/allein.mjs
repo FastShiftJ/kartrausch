@@ -1,4 +1,4 @@
-// Alles, was man allein spielt, im echten Browser und im Zeitraffer. Aufruf: node tests/allein.mjs [rennen|pokal|zeit|spiegel|stand|abbruch] …
+// Alles, was man allein spielt, im echten Browser und im Zeitraffer. Aufruf: node tests/allein.mjs [rennen|pokal|zeit|spiegel|stand|abbruch|gamepad] …
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -69,6 +69,13 @@ const faelle = {
     ok(await p.evaluate(() => window.kartrausch.ich.fertig === 1 && window.kartrausch.modus === 'rennen'), 'im Ziel'); await p.keyboard.press('p'); await p.click('#bMenue'); await p.waitForTimeout(1200);
     ok(await p.isVisible('#titel'), 'direkt nach dem Ziel ins Menü'); await p.click('#bErfolge'); ok((await p.$$('#eErfolge li')).length === 18, '18 Erfolge gelistet'); await p.keyboard.press('Escape'); ok(await p.isVisible('#titel'), 'Esc führt zurück');
     await p.click('#bPokal'); await p.click('#bLos'); await p.waitForFunction(() => window.kartrausch.modus === 'start'); await p.keyboard.press('p'); await p.click('#bNeu'); await p.waitForFunction(() => window.kartrausch.modus === 'start' && !window.kartrausch.pausiert); ok(await p.evaluate(() => window.kartrausch.art === 'pokal' && window.kartrausch.rundenZahl === 2), 'Neustart mitten im Pokal');
+  },
+  async gamepad({ p, ok }) {
+    await p.evaluate(() => { window.pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.pad]; });
+    const druck = async (i) => { await p.evaluate((n) => { window.pad.buttons[n].pressed = true; }, i); await p.waitForTimeout(250); await p.evaluate((n) => { window.pad.buttons[n].pressed = false; }, i); await p.waitForTimeout(250); };
+    await druck(0); ok(await p.isVisible('#wahl'), 'A öffnet die Fahrerwahl'); await druck(15); ok(await p.evaluate(() => window.kartrausch.opt.fahrer === 1), 'Steuerkreuz wählt den Fahrer'); await druck(0); await p.waitForFunction(() => window.kartrausch.modus === 'start');
+    await p.evaluate(() => { window.kartrausch.zeit = 5.3; }); await p.waitForFunction(() => window.kartrausch.modus === 'rennen'); await p.evaluate(() => { window.pad.axes[0] = 1; window.pad.buttons[7].value = 1; window.pad.buttons[5].pressed = true; window.kartrausch.opt.autogas = false; }); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const e = window.kartrausch.eingabe(); return e.lenk === 1 && e.gas && e.drift; }), 'Stick, Trigger und Schultertaste fahren'); await p.evaluate(() => { window.kartrausch.ich.extra = 'blase'; }); await druck(2); ok(await p.evaluate(() => window.kartrausch.ich.blase > 0), 'X setzt das Extra ein'); await druck(9); ok(await p.isVisible('#pause'), 'Start öffnet die Pause'); await druck(1); ok(!await p.isVisible('#pause'), 'B schließt sie');
   },
 };
 
