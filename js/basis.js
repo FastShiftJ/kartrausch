@@ -68,6 +68,16 @@ const KR = {};
   KR.mattDoppel = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   KR.leucht = new T.MeshBasicMaterial({ vertexColors: true });
   KR.glanz = new T.MeshPhongMaterial({ vertexColors: true, shininess: 55, specular: 0x555555 });
+  KR.figur = new T.MeshLambertMaterial({ vertexColors: true });
+  // Lichtsaum: Karts und Figuren heben sich am Rand hell vom Hintergrund ab
+  KR.saum = { value: new T.Color('#FFE9C4') };
+  for (const m of [KR.glanz, KR.figur]) m.onBeforeCompile = s => { s.uniforms.saum = KR.saum; s.fragmentShader = 'uniform vec3 saum;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += saum * pow(1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), 2.6) * (.12 + .75 * diffuseColor.rgb);\n#include <opaque_fragment>'); };
+  // Pflanzen wiegen sich im Wind; gerechnet wird auf der Grafikkarte
+  KR.windzeit = { value: 0 }; KR.windig = new T.MeshLambertMaterial({ vertexColors: true });
+  KR.windig.onBeforeCompile = s => { s.uniforms.wz = KR.windzeit; s.vertexShader = 'uniform float wz;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    #ifdef USE_INSTANCING
+      float wh = min(position.y * position.y, 36.) * .009, wp = instanceMatrix[3].x * .09 + instanceMatrix[3].z * .07; transformed.x += (sin(wz * 1.6 + wp) + .4 * sin(wz * 4.1 + wp * 3.)) * wh; transformed.z += cos(wz * 1.3 + wp) * wh * .6;
+    #endif`); };
 
   KR.leinwand = (w, h, male, wdh) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; male(c.getContext('2d'), w, h);

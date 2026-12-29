@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
-const code = ['lib/three.min.js', 'js/basis.js', 'js/strecke.js', 'js/fahrer.js', 'js/effekte.js', 'js/extras.js', 'js/rennen.js'].map((f) => new vm.Script(readFileSync(new URL(f, root), 'utf8'), { filename: f }));
+const code = ['lib/three.min.js', 'js/basis.js', 'js/strecke.js', 'js/deko.js', 'js/rummelinsel.js', 'js/sahnegipfel.js', 'js/fahrer.js', 'js/effekte.js', 'js/extras.js', 'js/rennen.js'].map((f) => new vm.Script(readFileSync(new URL(f, root), 'utf8'), { filename: f }));
 
 /** Nimmt jeden Zugriff und Aufruf hin. */
 const stumm = () => {
@@ -29,9 +29,10 @@ export function geraet(name) {
     countdown: nichts, los: () => log.push(['los']), ziel: () => log.push(['ziel', sp.ich.zeit]), feier: () => { log.push(['feier']); }, feierTakt: nichts,
     halt: null, eingabe() { const e = this.halt || this.ki(this.ich, 1 / 60); this.ich.kiF = 1; return e; },
   });
-  sp.welt = KR.baueStrecke(szene);
+  sp.kennung = KR.kennung();
   sp.extras = new KR.Extras(sp);
   sp.pool = KR.FAHRER.map((d, i) => { const k = new KR.Kart(d, i); k.sch = sp.fx.schatten(); sp.extras.zubehoer(k); return k; });
+  sp.ladeKurs(0);
   // Protokoll aller Wirkungen dieses Geräts
   const wende = sp.wende;
   sp.wende = function w(typ, e) { log.push([typ, e]); wende.call(this, typ, e); };

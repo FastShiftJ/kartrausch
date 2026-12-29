@@ -76,21 +76,21 @@
     starteDrohne(i, o) { const q = this.dPool[i]; if (!q) return; Object.assign(q, o, { da: true, piep: 0 }); q.m.visible = true; }
     platze(o) { o.blase = 0; o.inv = Math.max(o.inv, .8); this.sp.klang.fx('platz', this.sp.laut(o)); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; this.sp.fx.licht.neu(o.x, o.y + 1, o.z, Math.cos(a) * 7, zufall(-2, 5), Math.sin(a) * 7, .4, .7, .5, .9, 1); } }
     getroffen({ k, art, von, n }) {
-      const sp = this.sp; k.muenzen = Math.max(0, k.muenzen - n); k.inv = 2.6; if (k.resc > 0) return;
+      const sp = this.sp; k.muenzen = Math.max(0, k.muenzen - n); k.inv = 2.6; if (von && von !== k) sp.zaehl(von, 'treffer', art); sp.zaehl(k, 'autsch'); if (k.resc > 0) return;
       if (art === 'dreh') { k.stun = 1.15; k.v *= .35; k.vy = 5; k.amBoden = false; sp.klang.fx('treffer', sp.laut(k)); sp.fx.splitter(k.x, k.y + 1, k.z, ['#FF7A1A', '#FFD23F', '#FFF6E4'], 12, 8, 7, .8); }
       if (art === 'platt') { k.platt = 1.8; k.v *= .4; sp.klang.fx('platt', sp.laut(k)); }
-      k.drift = 0; k.boost = 0; if (n) sp.fx.splitter(k.x, k.y + 1.4, k.z, ['#FFC21A'], n * 2, 5, 8, .9); if (k === sp.ich) { sp.wackel = .5; sp.hud.meldung(von ? `${von === sp.ich ? 'Eigentor' : von.name + ' hat dich erwischt'}!` : 'Autsch!'); } else if (von && von === sp.ich) sp.hud.meldung(`Volltreffer: ${k.name}!`);
+      k.drift = 0; k.boost = 0; sp.ruettel?.(k, 160); if (n) sp.fx.splitter(k.x, k.y + 1.4, k.z, ['#FFC21A'], n * 2, 5, 8, .9); if (k === sp.ich) { sp.wackel = .5; sp.hud.meldung(von ? `${von === sp.ich ? 'Eigentor' : von.name + ' hat dich erwischt'}!` : 'Autsch!'); } else if (von && von === sp.ich) sp.hud.meldung(`Volltreffer: ${k.name}!`);
     }
     geklebt({ k, i, von, fest }) {
       const sp = this.sp, p = this.pPool[i]; if (p) { p.da = false; p.m.visible = false; } sp.fx.splitter(k.x, k.y + .4, k.z, ['#9BEA45', '#6CC227'], 12, 6, 6, .8); if (!fest) return;
-      k.klebe = 1.9; k.drift = 0; k.boost = 0; k.inv = 1; sp.klang.fx('klebe', sp.laut(k)); if (k === sp.ich) sp.hud.meldung(von === k ? 'In die eigene Pfütze!' : `Festgeklebt! Grüße von ${von.name}`); else if (von === sp.ich) sp.hud.meldung(`${k.name} klebt fest!`);
+      if (von !== k) sp.zaehl(von, 'treffer', 'klebe'); sp.zaehl(k, 'autsch'); k.klebe = 1.9; k.drift = 0; k.boost = 0; k.inv = 1; sp.klang.fx('klebe', sp.laut(k)); sp.ruettel?.(k, 90); if (k === sp.ich) sp.hud.meldung(von === k ? 'In die eigene Pfütze!' : `Festgeklebt! Grüße von ${von.name}`); else if (von === sp.ich) sp.hud.meldung(`${k.name} klebt fest!`);
     }
     drohneWeg({ i, traf }) { const d = this.dPool[i]; if (!d?.da) return; if (traf) Object.assign(d, { x: traf.x, y: traf.y + 1, z: traf.z }); d.da = false; d.m.visible = false; this.sp.fx.splitter(d.x, d.y, d.z, ['#FF7A1A', '#2A2140', '#FFF6E4'], 12, 7, 6, .7); }
     lauf(dt) {
       const sp = this.sp, H = sp.welt.haupt, L = sp.welt.L, zeit = sp.uhr;
       this.pPool.forEach((p, i) => {
         if (!p.da) return; p.t += dt; p.gr = Math.min(1, p.gr + dt * 4); p.m.scale.set(p.gr, 1, p.gr); if (p.t > 45) { p.da = false; p.m.visible = false; return; } if (p.gefragt > 0) p.gefragt -= dt;
-        for (const k of sp.karts) { if (k.fern || k === p.von && p.t < 1.2 || k.y - p.y > .9 || k.resc > 0) continue; if ((k.x - p.x) ** 2 + (k.z - p.z) ** 2 < 5.2) { if (!sp.gast) this.klebt(k, i); else if (!(p.gefragt > 0)) { p.gefragt = 1; sp.netz.frage('pfuetze', i); } break; } }
+        for (const k of sp.karts) { if (k.fern || k === p.von && p.t < 1.2 || Math.abs(k.y - p.y) > .9 || k.resc > 0) continue; if ((k.x - p.x) ** 2 + (k.z - p.z) ** 2 < 5.2) { if (!sp.gast) this.klebt(k, i); else if (!(p.gefragt > 0)) { p.gefragt = 1; sp.netz.frage('pfuetze', i); } break; } }
       });
       sp.warn = false;
       // Drohnen fliegen auf jedem Gerät nach denselben Regeln; ob sie treffen, entscheidet der Gastgeber

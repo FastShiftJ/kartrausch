@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kartrausch</title>
-<meta name="claude:search" content="Kartrausch ist ein buntes 3D-Kartrennen im Browser von Fast-Shift_J Studios. Man wählt einen von vier schrägen Fahrern, fährt drei Runden gegen sieben KI-Gegner über eine Rummelinsel, driftet, springt, sammelt Münzen und Überraschungswürfel mit Glücksrad-Extras. Fun-Racer, Kart Racing, Rennspiel mit Tastatur und Touch, Minikarte und Siegerehrung.">
+<meta name="claude:search" content="Kartrausch ist ein buntes 3D-Kartrennen im Browser von Fast-Shift_J Studios. Man wählt einen schrägen Fahrer, fährt gegen sieben KI-Gegner über die Rummelinsel oder den nächtlichen Sahnegipfel, holt Pokale, jagt im Zeitrennen den eigenen Geist, driftet, springt, sammelt Münzen und Überraschungswürfel mit Glücksrad-Extras. Fun-Racer, Kart Racing, Rennspiel mit Tastatur und Touch, Minikarte und Siegerehrung.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FF7A1A">
@@ -21,6 +21,7 @@
 <div id="hud" hidden>
   <div id="platz"><b>8</b><i>.</i><small>von 8</small></div>
   <div id="stand"><p><span id="runde">Runde 1/3</span></p><p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC21A" stroke="#8A4B00" stroke-width="2"/><rect x="10" y="7" width="4" height="10" rx="1.500" fill="#8A4B00"/></svg><span id="muenzen">0</span></p><p id="uhr">0:00,0</p></div>
+  <div id="geist" hidden><b></b><small>zum Geist</small></div>
   <canvas id="karte" width="320" height="270" aria-label="Minikarte"></canvas>
   <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 4h4v16H7zM14 4h4v16h-4z" fill="currentColor"/></svg></button>
   <div id="rad"><div id="scheibe"></div><span id="zeiger"></span><div id="gewinn"></div><p id="radText"></p></div>
@@ -45,7 +46,8 @@
     <p class="studio">Fast-Shift_J Studios präsentiert</p>
     <h1 aria-label="Kartrausch"><svg viewBox="0 0 760 250" aria-hidden="true"><g id="strahlen"></g><g transform="translate(380 172) skewX(-9) rotate(-4)"><g font-family="'Lilita One','Arial Black',sans-serif" font-size="150" text-anchor="middle" stroke-linejoin="round"><text y="10" textLength="670" lengthAdjust="spacingAndGlyphs" fill="#5A1C00" stroke="#5A1C00" stroke-width="34">Kartrausch</text><text textLength="670" lengthAdjust="spacingAndGlyphs" fill="#FFF6E4" stroke="#FFF6E4" stroke-width="20">Kartrausch</text><text textLength="670" lengthAdjust="spacingAndGlyphs" fill="#FF7A1A">Kartrausch</text></g></g></svg></h1>
     <p class="lade" id="lade">Die Rummelinsel wird aufgebaut …</p>
-    <nav><button class="haupt" id="bStart">Rennen starten</button><button id="bFreunde">Mit Freunden</button><button id="bHilfe">So wird gespielt</button></nav>
+    <nav><button class="haupt" id="bStart">Rennen starten</button><button id="bPokal">Pokal</button><button id="bZeit">Zeitrennen</button><button id="bFreunde">Mit Freunden</button><button id="bErfolge"><svg class="stern" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg><span id="tSterne">0</span> Sterne</button><button id="bHilfe">So wird gespielt</button></nav>
+    <p id="tTag" hidden></p>
     <div class="schalter"><button data-opt="musik" aria-pressed="true">Musik</button><button data-opt="ton" aria-pressed="true">Geräusche</button></div>
   </div>
 </main>
@@ -70,9 +72,9 @@
       <label id="rNameFeld">Dein Name <input id="rName" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Spieler"></label>
       <div id="raumLink"><input id="rLink" type="text" readonly aria-label="Einladungslink"><div class="reihe"><button id="bTeilen">Link teilen</button><button id="bKopie">Kopieren</button></div></div>
       <ul id="rLeute" aria-label="Im Raum"></ul>
-    </div><h3 id="fName"></h3><p id="fSatz"></p><dl id="fWerte"></dl></aside>
+    </div><h3 id="fName"></h3><p id="fSatz"></p><dl id="fWerte"></dl><div id="lacke" role="radiogroup" aria-label="Lackierung"></div><p id="lackName"></p></aside>
   <footer><div id="fahrer" role="radiogroup" aria-label="Fahrer"></div>
-    <div class="los"><div id="stufe" role="radiogroup" aria-label="Schwierigkeit"><button role="radio" data-st="0">Gemütlich</button><button role="radio" data-st="1">Flott</button><button role="radio" data-st="2">Rausch</button></div><button class="haupt" id="bLos">Los geht’s</button><p id="rWarte" role="status" hidden></p></div></footer>
+    <div class="los"><div id="kurs"><button id="kZur" aria-label="Vorige Strecke"><svg viewBox="0 0 24 24"><path d="M16 3L7 12l9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><canvas id="kBild" width="144" height="108" aria-hidden="true"></canvas><p role="status"><b id="kName"></b><small id="kText"></small></p><button id="kVor" aria-label="Nächste Strecke"><svg viewBox="0 0 24 24"><path d="M8 3l9 9-9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="stufe" role="radiogroup" aria-label="Schwierigkeit"><button role="radio" data-st="0">Gemütlich</button><button role="radio" data-st="1">Flott</button><button role="radio" data-st="2">Rausch</button></div><button class="haupt" id="bLos">Los geht’s</button><p id="rWarte" role="status" hidden></p></div></footer>
 </section>
 
 <!-- Hilfe -->
@@ -81,12 +83,16 @@
   <div class="spalten"><div>
     <h3>Tastatur</h3>
     <dl class="tasten"><dt><kbd>W</kbd> <kbd>↑</kbd></dt><dd>Gas</dd><dt><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Lenken</dd><dt><kbd>S</kbd> <kbd>↓</kbd></dt><dd>Bremsen, rückwärts</dd><dt><kbd>Leertaste</kbd></dt><dd>Hüpfen und driften</dd><dt><kbd>E</kbd> <kbd>Shift</kbd></dt><dd>Extra einsetzen</dd><dt><kbd>P</kbd> <kbd>Esc</kbd></dt><dd>Pause</dd></dl>
+    <h3>Gamepad</h3><p>Stick lenkt, A oder rechter Trigger gibt Gas, B oder linker Trigger bremst, Schultertasten driften, X setzt das Extra ein.</p>
     <h3>Touch</h3><p>Links wischen zum Lenken, rechts Drift, Extra und Bremse. Gas gibt das Kart von allein.</p>
     <h3>Schneller werden</h3>
     <p>Drift halten und in die Kurve lenken, bis die Funken wechseln. Loslassen gibt Schub:</p>
     <p class="funken"><span style="--f:#17B9A6">kurz</span><span style="--f:#FFC21A">mittel</span><span style="--f:#FF4F79">lang</span></p>
     <p>Beim Sprung über eine Rampe Drift drücken: Rolle in der Luft, Schub bei der Landung. Dicht hinter einem Kart lädt sich der Windschatten auf. Jede Münze macht dich etwas schneller, bis zu zehn.</p>
-    <p>Beim Start das Gas so halten, dass die Nadel bei „Los!“ im grünen Feld steht. Drei gelbe Zwinkergesichter markieren Abkürzungen. Zwei davon lohnen sich nur mit Schub.</p>
+    <p>Beim Start das Gas so halten, dass die Nadel bei „Los!“ im grünen Feld steht. Gelbe Zwinkergesichter markieren Abkürzungen, drei auf jeder Strecke. Führt eine durch Matsch oder Sahne, lohnt sie sich nur mit Schub.</p>
+    <p>Auf Eis rutscht das Kart nach, dafür laden Drifts dort schneller.</p>
+    <h3>Mehr zu fahren</h3>
+    <p>Der Pokal geht über vier Rennen mit je zwei Runden, es zählen die Punkte. Im Zeitrennen fährst du allein gegen deinen eigenen Geist, mit einem Turbo-Chili pro Runde. Für Erfolge und die Tagesaufgabe gibt es Sterne, damit schaltest du Fahrer, Lackierungen und Strecken frei.</p>
   </div><div><h3>Die acht Extras</h3><p>Würfel einsammeln, das Glücksrad dreht. Wer hinten liegt, gewinnt stärkere Extras.</p><ul id="extraListe"></ul></div></div>
 </div></section>
 
@@ -95,16 +101,29 @@
   <div class="schalter"><button data-opt="musik" aria-pressed="true">Musik</button><button data-opt="ton" aria-pressed="true">Geräusche</button><button data-opt="autogas" aria-pressed="true">Autogas</button></div></div></section>
 
 <!-- Siegerehrung -->
-<section id="ergebnis" class="blatt" hidden><div class="papier"><h2 id="eTitel"></h2><p id="eText"></p><ol id="eListe"></ol><div class="knoepfe"><button class="haupt" id="bNochmal">Noch ein Rennen</button><button id="bWechsel">Fahrer wechseln</button></div><p id="eWarte" hidden>Gleich geht es weiter, wenn der Gastgeber startet.</p></div></section>
+<section id="ergebnis" class="blatt" hidden><div class="papier"><h2 id="eTitel"></h2><p id="eText"></p><ol id="eListe"></ol><div class="knoepfe"><button class="haupt" id="bNochmal">Noch ein Rennen</button><button id="bWechsel">Fahrer und Strecke</button></div><p id="eWarte" hidden>Gleich geht es weiter, wenn der Gastgeber startet.</p></div></section>
+
+<!-- Sterne, Erfolge, Belohnungen -->
+<section id="erfolge" class="blatt karteikarte" hidden><div class="papier">
+  <header><h2><svg class="stern" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.9z"/></svg> <span id="eSterne">0</span> Sterne</h2><button id="bErfolgeZu">Fertig</button></header>
+  <div class="spalten"><div><h3>Heute</h3><div id="eTag"></div><h3>Belohnungen</h3><ul id="eLohn"></ul></div><div><h3>Erfolge</h3><ul id="eErfolge"></ul></div></div>
+</div></section>
+<section id="lohn" class="blatt karteikarte" hidden><div class="papier schmal"><h2 id="lTitel"></h2><ul id="lListe"></ul><p id="lWeiter"></p><button class="haupt" id="bLohn">Weiter</button></div></section>
+<div id="bau" class="blatt" hidden><p id="bauText"></p></div>
 
 <script src="lib/three.min.js"></script>
 <script src="js/basis.js"></script>
 <script src="js/strecke.js"></script>
+<script src="js/deko.js"></script>
+<script src="js/rummelinsel.js"></script>
+<script src="js/sahnegipfel.js"></script>
 <script src="js/fahrer.js"></script>
 <script src="js/effekte.js"></script>
 <script src="js/klang.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/rennen.js"></script>
+<script src="js/fortschritt.js"></script>
+<script src="js/zeitrennen.js"></script>
 <script src="js/spiel.js"></script>
 <script type="module" src="js/mehrspieler.js"></script>
 </body>

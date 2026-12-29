@@ -107,3 +107,39 @@ button:disabled{cursor:default}
 @media(max-height:520px){#wahl.raum aside{padding:8px 12px}#raum{gap:6px;margin-bottom:6px}#raumLink input{display:none}#raumLink button{font-size:15px}#rLeute{grid-template-columns:1fr 1fr;gap:3px 8px}#rLeute li{grid-template-columns:26px 1fr;gap:6px;min-height:26px;font-size:14px}#rLeute small{display:none}#rLeute img,#rLeute i{width:26px;height:26px}#freunde .papier{padding-block:10px}#gStart{grid-template-columns:auto 1fr;align-items:center;margin-top:6px}#gStart .haupt{grid-column:1/-1;margin:2px 0}#gCode{padding-inline:12px;letter-spacing:.06em;font-size:21px}#gStart .reihe button{font-size:17px;padding-inline:8px}}
 @media(max-height:760px) and (orientation:landscape){#wahl.raum aside #fWerte,#wahl.raum aside h3{display:none}#wahl.raum #raum{margin-bottom:0}}
 @media(orientation:portrait){#wahl.raum aside #fWerte{display:none}#wahl.raum aside h3{display:none}#raum{margin-bottom:0}}
+
+/* Titel: Tagesaufgabe und Sterne */
+.stern{width:1.05em;height:1.05em;vertical-align:-.12em;fill:var(--gelb);stroke:var(--tinte);stroke-width:2.2;stroke-linejoin:round;overflow:visible}
+#tTag{background:var(--creme);border:3px solid var(--tinte);border-radius:14px;padding:7px 14px;font-size:16px;line-height:1.3}#tTag b{font:400 17px/1.2 var(--titel)}#tTag.fertig{background:#D9F2C4}
+body.laden #tTag{display:none}
+/* Fahrerwahl: Lackierung, Strecke, Gesperrtes */
+#lacke{display:flex;gap:6px;margin-top:14px}#lacke button{flex:1;min-height:0;height:44px;padding:0;border-radius:12px;box-shadow:0 3px 0 var(--tinte);font-size:17px;color:#fff;text-shadow:0 0 3px var(--tinte),0 0 3px var(--tinte),0 0 3px var(--tinte)}#lacke [aria-checked=true]{outline:4px solid var(--o);outline-offset:1px}#lacke .zu{filter:saturate(.35) brightness(.8)}#lackName{font-size:15px;margin-top:8px;text-align:center}
+#fahrer button.zu img{filter:grayscale(1) brightness(.62)}#fahrer button.zu{background:#CFC4DC}
+#kurs{display:flex;align-items:center;gap:8px;background:var(--creme);border:3px solid var(--tinte);border-radius:16px;padding:5px;width:min(400px,86vw)}#kurs button{flex:none;width:44px;min-height:44px;padding:9px;box-shadow:none;border:0;background:var(--gelb);border-radius:11px}#kurs button svg{display:block;width:100%}#kurs button:active{transform:none;background:var(--o)}#kurs canvas{flex:none;width:76px}#kurs p{flex:1;display:grid;gap:2px}#kurs b{font:400 20px/1.05 var(--titel)}#kurs small{font-size:13.500px;line-height:1.2;min-height:2.4em}#kurs.zu canvas{opacity:.4}#kurs.pokal{padding-left:12px}
+button.haupt:disabled{background:#CFC4DC}
+.los{width:min(400px,34vw);flex:none}#wahl footer{flex-wrap:nowrap}#fahrer{gap:clamp(6px,.9vw,12px)}#fahrer button{width:clamp(62px,8.4vw,120px)}#kurs{width:auto}
+/* Spiegelkurse */
+.spiegel #bild,.spiegel #karte{transform:scaleX(-1)}
+/* Zeitrennen */
+#geist{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;font-family:var(--titel);line-height:1;padding:7px 16px 8px;border-radius:14px;background:var(--tinte)}#geist b{display:block;font:400 clamp(28px,5vmin,42px)/1 var(--titel);color:#FF9F8C;font-variant-numeric:tabular-nums}#geist.vorn b{color:#8DF06A}#geist small{font-size:14px}
+.zeitrennen #platz{display:none}.zeitrennen #stand{top:14px}.zeitrennen #uhr{font-size:32px}.zeitrennen #rad{top:104px}
+#ergebnis.zeit #eListe li{grid-template-columns:1fr auto;padding:7px 14px}#eListe small{font-size:14px;color:inherit}
+/* Erfolge und Belohnungen */
+#erfolge .papier{width:min(1000px,100%)}#erfolge header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}#erfolge h3{margin:10px 0 8px}#erfolge .spalten{grid-template-columns:1fr 1.25fr}
+#erfolge ul,#lListe{list-style:none;display:grid;gap:7px}#erfolge li,#lListe li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;font-size:15px;line-height:1.25;font-weight:700;text-align:left;background:#fff;border-radius:14px;padding:8px 10px}
+#erfolge li>i,#lListe li>i{font:400 20px/1 var(--titel);display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}#erfolge li b,#lListe li b{font:400 18px/1.1 var(--titel);display:block}#erfolge li.fertig,#lListe li.fertig{background:#D9F2C4}#lListe li.lohn{background:var(--gelb)}#lListe img{width:46px;display:block}
+.balken{position:relative;height:18px;border-radius:9px;background:#E6D8BE;margin-top:5px;overflow:hidden}.balken i{position:absolute;inset:0 auto 0 0;background:var(--o)}.balken small{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px}
+#lohn{z-index:30}#lWeiter{font-size:15px}
+#bau{z-index:40;display:grid;place-items:center;background:rgba(42,33,64,.72)}#bauText{background:var(--creme);border:4px solid var(--tinte);border-radius:20px;padding:16px 26px;font:400 24px/1.1 var(--titel)}
+@media(max-width:720px){#erfolge .spalten{grid-template-columns:1fr}}
+@media(max-width:1150px){#fahrer button{font-size:14px}#stufe button{font-size:16px;padding:8px 6px}#kurs canvas{width:60px}#kurs b{font-size:18px}}
+@media(max-height:520px){#titel .titelbox{width:min(560px,66vw)}#titel nav{gap:8px}#titel nav button{font-size:16px!important;min-height:44px;padding:6px 13px!important}#tTag{font-size:14px;padding:4px 11px}#titel .schalter button{font-size:14px}
+#wahl footer{gap:8px 14px;flex-wrap:nowrap}#fahrer{gap:6px}#fahrer button{width:min(66px,8.6vw);font-size:12px;border-radius:13px}.los{grid-template-columns:1fr;gap:6px;width:290px}#kurs{width:290px;padding:3px}#kurs canvas{width:52px}#kurs b{font-size:16px}#kurs small{display:none}#kurs button{padding:11px}#stufe button{font-size:15px;padding:6px 8px}#wahl aside{align-self:start;width:290px}#fSatz{display:none}#lacke{margin-top:7px;gap:4px}#lacke button{height:36px;border-radius:9px;font-size:14px}#lackName{display:none}#geist{top:8px;padding:4px 12px}}
+@media(orientation:portrait){#wahl footer{flex-wrap:wrap}.los{width:min(440px,100%)}#fahrer{flex-wrap:wrap}#fahrer button{width:30%;max-width:124px}#fahrer [aria-checked=true]{transform:none;box-shadow:0 5px 0 var(--tinte)}.los{justify-self:center;margin-inline:auto}#geist{top:96px}}
+@media(max-width:480px) and (orientation:portrait){#titel nav button{font-size:18px;padding:9px 14px}#fahrer img{aspect-ratio:1.35;object-fit:cover}#fWerte{gap:3px 12px}#fWerte i{height:10px}#fSatz{display:none}#wahl{gap:8px;padding:10px 14px}#wahl aside{padding:10px 14px}#wahl footer{gap:10px}}
+/* Querformat: links Fahrer, rechts Werte über Strecke, Stufe und Start */
+@media(orientation:landscape){#wahl{grid-template-columns:1fr min(360px,34vw)}#wahl footer{display:contents}#wahl header{grid-area:1/1}#wahl aside{grid-area:1/2/3/3;align-self:end;width:auto}#fahrer{grid-area:3/1;align-self:end}.los{grid-area:3/2;width:auto;align-self:end;gap:10px}#kurs{width:auto}}
+@media(orientation:landscape) and (max-height:700px){#fSatz{display:none}#wahl aside{padding:12px 16px}}
+@media(orientation:landscape) and (max-height:520px){#wahl{grid-template-columns:1fr minmax(270px,34vw);gap:5px 12px}#wahl aside{padding:6px 12px 8px}#wahl aside h3{font-size:19px;margin:0}#fWerte{gap:0 10px;font-size:13px}#lacke{margin-top:4px}#lacke button{height:32px}.los{gap:5px}#kurs p{gap:0}
+#titel .titelbox{width:62vw;gap:8px}h1{width:min(48vw,84vh)}#titel .schalter{position:absolute;right:max(16px,3vw);top:14px}}
+@media(max-width:600px) and (orientation:portrait){#fahrer{flex-wrap:nowrap;gap:6px}#fahrer button{width:auto;flex:1 1 0;padding:4px}#fahrer button span{display:none}#fahrer img{aspect-ratio:.9;object-fit:cover}}

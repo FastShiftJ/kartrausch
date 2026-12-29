@@ -16,11 +16,13 @@ const lobbyOffen = () => sp.modus === 'wahl' && !$('wahl').hidden;
 const gruppe = {
   get f() { return party.self?.f ?? wunsch; },
   get stufe() { return party.options.stufe; },
+  get kurs() { return party.options.kurs; },
   get gast() { return party.role === 'client'; },
   besitzer: (f) => party.players.find((p) => p.f === f)?.name,
   fahrer(f) { wunsch = f; party.updateMe(); },
   setzeStufe: (n) => party.setLevel(n),
-  los() { if (party.role === 'host') party.launch(); else party.enter(); },
+  setzeKurs: (n) => party.setCourse(n),
+  los() { if (party.role === 'host') ui.mitKurs(party.options.kurs, () => party.launch()); else party.enter(); },
   // Rennen verlassen, im Raum bleiben
   aussteigen() { party.quit(); ui.wahl(); },
   verlassen() { party.leave(); adresse(); geaendert(); ui.titel(); },
@@ -80,10 +82,11 @@ function lobby() {
 
 /** Knöpfe nach der Siegerehrung: Das nächste Rennen startet der Gastgeber. */
 function ergebnis() {
+  if (!party.active && sp.modus !== 'sieg') return;
   const gast = party.role === 'client';
   $('bNochmal').hidden = gast && !party.running;
   $('bNochmal').textContent = gast ? 'Mitfahren' : 'Noch ein Rennen';
-  $('bWechsel').textContent = party.active ? 'Zurück zum Raum' : 'Fahrer wechseln';
+  $('bWechsel').textContent = party.active ? 'Zurück zum Raum' : 'Fahrer und Strecke';
   $('eWarte').hidden = !gast || party.running;
 }
 
@@ -101,6 +104,8 @@ function geaendert() {
   sp.gruppe = party.active ? gruppe : null;
   if (neu) { adresse(); ui.wahl(); return; }
   if (!$('freunde').hidden) maske();
+  // Neue Strecke schon in der Lobby bauen, damit der Start niemanden aufhält
+  if (party.active && sp.modus === 'wahl') ui.mitKurs(party.options.kurs, () => {});
   if (lobbyOffen()) ui.fahrerZeigen(); else lobby();
   ergebnis();
 }
@@ -174,7 +179,7 @@ function knoepfe() {
   const { klick } = ui;
   klick('bFreunde', () => { party.error = ''; freunde(); });
   klick('bFreundeZu', () => { party.leave(); ui.titel(); });
-  klick('bRaumNeu', () => { wunsch = sp.opt.fahrer; party.host(sp.opt.stufe); });
+  klick('bRaumNeu', () => { wunsch = sp.opt.fahrer; party.host(sp.opt.stufe, KR.KURSE[sp.opt.kurs].spiegel && !sp.fort.frei('spiegel') ? 0 : sp.opt.kurs); });
   klick('bRaumRein', () => beitreten($('gCode').value));
   klick('bAbbruch', () => { party.leave(); maske(); });
   klick('bKopie', () => kopiere($('bKopie')));
@@ -199,7 +204,7 @@ function knoepfe() {
 function los() {
   ui = sp._;
   wunsch = sp.opt.fahrer;
-  party = new Party(sp, () => ({ name: name(), f: wunsch }));
+  party = new Party(sp, () => ({ name: name(), f: wunsch, l: sp.fort.lack(wunsch) }));
   sp.party = party;
   verbinde();
   knoepfe();

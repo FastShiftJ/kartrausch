@@ -10,15 +10,16 @@ import { ClientRoom, HostRoom } from './room.js';
 
 const SILENT_PEER = 25;          // Sekunden ohne Lebenszeichen, nach denen ein Mitspieler als gegangen gilt
 const SILENT_HOST = 20;
-const DRIVERS = 4;               // wählbare Fahrer; jeder fährt nur einmal mit
+const DRIVERS = 6;               // wählbare Fahrer; jeder fährt nur einmal mit
 const VERSION_TEXT = 'Eure Spielversionen unterscheiden sich. Ladet beide die Seite neu und versucht es noch einmal.';
 
 const cleanName = (n) => String(n ?? '').replace(/[\p{C}]/gu, '').trim().slice(0, 14) || 'Spieler';
 const cleanLevel = (n) => (n === 0 || n === 2 ? n : 1);
+const cleanIndex = (n, max) => (Number.isInteger(n) && n >= 0 && n < max ? n : 0);
 
 /** Ereignisse: change · start · stop · notice {text} · lost {text, host} */
 export class Party extends Emitter {
-  /** sp ist das Spiel, me() liefert { name, f }: den eigenen Namen und Wunschfahrer. */
+  /** sp ist das Spiel, me() liefert { name, f, l }: eigener Name, Wunschfahrer und Lackierung. */
   constructor(sp, me) {
     super();
     this.sp = sp;
@@ -32,8 +33,8 @@ export class Party extends Emitter {
     this.role = null;            // null | 'host' | 'client'
     this.busy = null;            // 'host' | 'join' während des Verbindungsaufbaus
     this.room = null;
-    this.players = [];           // [{ id, name, f }], Gastgeber zuerst
-    this.options = { stufe: 1 };
+    this.players = [];           // [{ id, name, f, l }], Gastgeber zuerst
+    this.options = { stufe: 1, kurs: 0 };
     this.running = false;
     this.session = null;
   }
@@ -47,10 +48,10 @@ export class Party extends Emitter {
 
   // ---------------------------------------------------------------- Verbindung
 
-  async host(stufe = 1, code = null) {
+  async host(stufe = 1, kurs = 0, code = null) {
     const room = await this._connect('host', () => HostRoom.create(code));
     if (!room) return;
-    this.options = { stufe: cleanLevel(stufe) };
+    this.options = { stufe: cleanLevel(stufe), kurs: cleanIndex(kurs, 4) };
     room.on('close', ({ id }) => this._gone(id));
     room.on('message', ({ id, msg }) => this._fromClient(id, msg));
     this._person(0, this.me());
@@ -135,9 +136,15 @@ export class Party extends Emitter {
     this._share();
   }
 
+  setCourse(n) {
+    if (this.role !== 'host' || this.session) return;
+    this.options.kurs = cleanIndex(n, 4);
+    this._share();
+  }
+
   // ---------------------------------------------------------------- Gastgeber
 
-  _person(id, { name, f }) {
+  _person(id, { name, f, l }) {
     const p = this.players.find((q) => q.id === id);
     let wish = cleanName(name);
     // Gleiche Namen unterscheidbar machen
@@ -146,8 +153,9 @@ export class Party extends Emitter {
     const free = (i) => Number.isInteger(i) && i >= 0 && i < DRIVERS && !this.players.some((q) => q !== p && q.f === i);
     const racing = p && this.session && (id === 0 || this.session.peers.has(id));
     const driver = racing ? p.f : free(f) ? f : p ? p.f : [0, 1, 2, 3].find(free);
-    if (p) Object.assign(p, { name: wish, f: driver });
-    else this.players.push({ id, name: wish, f: driver });
+    const paint = racing ? p.l : cleanIndex(l, 7);
+    if (p) Object.assign(p, { name: wish, f: driver, l: paint });
+    else this.players.push({ id, name: wish, f: driver, l: paint });
     this._share();
   }
 
@@ -186,8 +194,8 @@ export class Party extends Emitter {
   _admit(id) {
     const s = this.session;
     if (!s || s.peers.has(id)) return;
-    const { name, f } = this.players.find((p) => p.id === id);
-    if (s.add(id, name, f)) this._sendStart(id);
+    const { name, f, l } = this.players.find((p) => p.id === id);
+    if (s.add(id, name, f, l)) this._sendStart(id);
   }
 
   _sendStart(id) {
@@ -200,7 +208,7 @@ export class Party extends Emitter {
     const { room } = this;
     this._drop();
     this.running = true;
-    this.session = new HostSession(this.sp, this.players, this.options.stufe, (id, text) => room.sendText(id, text));
+    this.session = new HostSession(this.sp, this.players, this.options.stufe, (id, text) => room.sendText(id, text), undefined, this.options.kurs);
     this.emit('start');
     for (const id of this.session.peers.keys()) this._sendStart(id);
     this._share();

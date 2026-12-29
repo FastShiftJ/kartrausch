@@ -1,10 +1,10 @@
 // Kompaktes Nachrichtenformat: Lagen als Ganzzahlen, Schalter als Bitfeld, Verweise auf Karts als Nummer.
 
 /** Bei jeder Änderung an Nachrichten oder Spielregeln erhöhen. */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
-/** Kennung, die beim Beitritt verglichen wird: Protokoll und Bauart der Strecke. */
-export const worldMark = ({ welt: w }) => [PROTOCOL, w.L.toFixed(2), w.wuerfel.length, w.muenzen.length, w.felder.length].join('.');
+/** Kennung, die beim Beitritt verglichen wird: Protokoll und Bauart aller Strecken. */
+export const worldMark = (sp) => `${PROTOCOL}.${sp.kennung}`;
 
 const SCALE = [50, 50, 50, 1000, 20, 10, 50, 10];
 const FIELDS = ['x', 'y', 'z', 'w', 'v', 'vy', 'st', 'prog'];
@@ -56,8 +56,8 @@ export function packGame(sp) {
   const { extras: x, welt } = sp;
   const weg = (l) => l.flatMap((o, i) => (o.da ? [] : [[i, pack(o.t)]]));
   return {
-    zeit: pack(sp.zeit), modus: sp.modus, stufe: sp.stufe,
-    karts: sp.pool.map((k) => [k.name, k.mensch, STATE.map((f) => pack(k[f]))]),
+    zeit: pack(sp.zeit), modus: sp.modus, stufe: sp.stufe, kurs: sp.kurs, runden: sp.rundenZahl,
+    karts: sp.pool.map((k) => [k.name, k.mensch, STATE.map((f) => pack(k[f])), k.lack]),
     wuerfel: weg(welt.wuerfel), muenzen: weg(welt.muenzen),
     pfuetzen: x.pPool.flatMap((p, i) => (p.da ? [pack([i, p.x, p.y, p.z, p.s, p.d, p.von, p.t])] : [])),
     drohnen: x.dPool.flatMap((d, i) => (d.da ? [pack([i, d.x, d.y, d.z, d.s, d.d, d.von, d.ziel, d.t])] : [])),
@@ -66,12 +66,13 @@ export function packGame(sp) {
 
 export function applyGame(sp, g, you) {
   const { extras: x, welt } = sp;
-  sp.aufbau([], null, g.stufe);
-  g.karts.forEach(([name, mensch, state], i) => {
+  sp.aufbau([], null, g.stufe, { kurs: g.kurs, runden: g.runden });
+  g.karts.forEach(([name, mensch, state, lack], i) => {
     const k = sp.pool[i];
     Object.assign(k, { name: String(name).slice(0, 24), mensch: !!mensch });
     STATE.forEach((f, j) => { k[f] = state[j]; });
     k.lat = k.q;
+    k.lackiere(lack);
   });
   sp.ich = sp.pool[you];
   Object.assign(sp, { zeit: g.zeit, modus: g.modus, laeuft: g.modus === 'rennen' });

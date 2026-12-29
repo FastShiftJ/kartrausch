@@ -49,8 +49,8 @@ class Peer {
 }
 
 export class HostSession {
-  /** people: [{ id, name, f }], Gastgeber zuerst. send(id, text) verschickt. */
-  constructor(sp, people, stufe, send, now = () => performance.now()) {
+  /** people: [{ id, name, f, l }], Gastgeber zuerst. send(id, text) verschickt. */
+  constructor(sp, people, stufe, send, now = () => performance.now(), kurs = 0) {
     this.sp = sp;
     this.sendText = send;
     this.now = now;
@@ -58,7 +58,7 @@ export class HostSession {
     this.events = [];
     this.sent = new Map();
     this.sinceSend = 0;
-    sp.aufbau(people.map(({ f, name }) => ({ f, name })), people[0].f, stufe);
+    sp.aufbau(people.map(({ f, name, l }) => ({ f, name, lack: l })), people[0].f, stufe, { kurs });
     sp.modus = 'start';
     sp.netz = this;
     for (const { id, f } of people.slice(1)) this.peers.set(id, new Peer(this, id, sp.pool[f]));
@@ -67,13 +67,13 @@ export class HostSession {
   // ---------------------------------------------------------------- Teilnehmer
 
   /** Nimmt jemanden ins laufende Rennen auf: Er übernimmt das KI-Kart seines Fahrers. Liefert false, wenn das nicht mehr geht. */
-  add(id, name, f) {
+  add(id, name, f, lack = 0) {
     const { sp } = this;
     const k = sp.pool[f];
     if (!k || k.mensch || k.fertig || !['start', 'rennen'].includes(sp.modus)) return false;
     k.kiF = 1;
     this.peers.set(id, new Peer(this, id, k));
-    this.ereignisAlle('besetzung', { k, name, mensch: true });
+    this.ereignisAlle('besetzung', { k, name, mensch: true, lack });
     return true;
   }
 

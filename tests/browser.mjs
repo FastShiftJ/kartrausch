@@ -79,10 +79,16 @@ async function fall(art) {
     await host.click('#stufe [data-st="2"]');
     await bis(gaeste[0], () => window.kartrausch.party.options.stufe === 2, 'Schwierigkeit kommt beim Gast an');
 
+    // Bei „mix“ und „http“ geht es auf den Sahnegipfel
+    const kurs = art === 'mix' || art === 'http' ? 1 : 0;
+    if (kurs) { await host.click('#kVor'); await bis(gaeste[0], () => window.kartrausch.party.options.kurs === 1 && document.getElementById('kName').textContent === 'Sahnegipfel', 'Strecke kommt beim Gast an'); }
+    check(await gaeste[0].evaluate(() => document.getElementById('kVor').hidden), 'die Strecke stellt nur der Gastgeber');
+
     await Promise.all([host, ...gaeste].map(autopilot));
     await host.click('#bLos');
     for (const g of gaeste) await bis(g, () => window.kartrausch.modus === 'start' && window.kartrausch.gast, 'Countdown läuft beim Gast');
     const alle = [host, ...gaeste];
+    check((await Promise.all(alle.map((p) => p.evaluate(() => window.kartrausch.kurs)))).every((k) => k === kurs), `alle auf derselben Strecke (${kurs})`);
     await Promise.all(alle.map((p) => p.waitForFunction(() => window.kartrausch.modus === 'rennen' && window.kartrausch.rz > 6, null, { timeout: 40000 })));
     const lagen = await Promise.all(alle.map((p) => p.evaluate(() => { const s = window.kartrausch; return { zeit: s.zeit, uhr: Date.now(), k: s.pool.map((k) => [k.x, k.z, k.v]) }; })));
     const ab = lagen.slice(1).map((l) => { const d = l.k.map((k, i) => Math.hypot(k[0] - lagen[0].k[i][0], k[1] - lagen[0].k[i][1])).sort((a, b) => a - b); return d[4]; });
@@ -182,7 +188,7 @@ async function sonder() {
     await bis(host, () => window.kartrausch.party.players.length === 3, 'dritter Platz');
     await alt.evaluate(() => { const { party } = window.kartrausch; party.leave(); });
     await bis(host, () => window.kartrausch.party.players.length === 2, 'Verlassen der Lobby wird erkannt');
-    await alt.evaluate(() => { const s = window.kartrausch, { felder } = s.welt; s.welt.felder = [...felder, felder[0]]; s.party.join(new URLSearchParams(location.search).get('room')); });
+    await alt.evaluate(() => { const s = window.kartrausch; s.kennung += 'x'; s.party.join(new URLSearchParams(location.search).get('room')); });
     await bis(alt, () => /Spielversionen unterscheiden sich/.test(document.getElementById('gFehler').textContent), 'andere Version wird abgewiesen');
     await host.evaluate(() => { window.tab(true); window.tab(false); });
     await poll.evaluate(() => { window.tab(true); });
